@@ -6,6 +6,8 @@ import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import semver from 'semver';
+import { satisfiesEngineWithoutSemver } from '../scripts/lib/engine-range-without-semver.mjs';
 
 const execFileAsync = promisify(execFile);
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -20,8 +22,14 @@ const currentNodeMajor = currentNode.split('.')[0];
 
 function makeTempRepo({ nvmrc, packageManager, enginesNode = DEFAULT_ENGINES_NODE }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-validate-env-'));
-  fs.mkdirSync(path.join(dir, 'scripts'), { recursive: true });
-  fs.copyFileSync(VALIDATE_ENV_SCRIPT, path.join(dir, 'scripts', 'validate-env.mjs'));
+  const scriptsDir = path.join(dir, 'scripts');
+  const libDir = path.join(scriptsDir, 'lib');
+  fs.mkdirSync(libDir, { recursive: true });
+  fs.copyFileSync(VALIDATE_ENV_SCRIPT, path.join(scriptsDir, 'validate-env.mjs'));
+  fs.copyFileSync(
+    path.join(REPO_ROOT, 'scripts', 'lib', 'engine-range-without-semver.mjs'),
+    path.join(libDir, 'engine-range-without-semver.mjs'),
+  );
   fs.writeFileSync(path.join(dir, '.nvmrc'), `${nvmrc}\n`, 'utf8');
   fs.writeFileSync(
     path.join(dir, 'package.json'),
@@ -61,6 +69,29 @@ afterEach(() => {
 });
 
 describe('validate-env', () => {
+  it('published engines.node union range matches semver fallback and excludes Node 25', () => {
+    const cases = [
+      ['22.12.0', true],
+      ['24.18.0', true],
+      ['26.15.1', true],
+      ['23.5.0', true],
+      ['22.11.0', false],
+      ['25.0.0', false],
+      ['27.0.0', false],
+    ];
+    for (const [version, expected] of cases) {
+      assert.equal(
+        semver.satisfies(version, DEFAULT_ENGINES_NODE),
+        expected,
+        `semver for ${version}`,
+      );
+      assert.equal(
+        satisfiesEngineWithoutSemver(version, DEFAULT_ENGINES_NODE),
+        expected,
+        `fallback parser for ${version}`,
+      );
+    }
+  });
   it('exits 1 when node does not satisfy engines.node', async () => {
     const incompatibleEngines =
       currentNodeMajor === '22' ? '24.18.0' : '22.0.0';
