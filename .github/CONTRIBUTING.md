@@ -128,6 +128,8 @@ Use conventional-style summaries:
   - `type!:` or `BREAKING CHANGE:` => `MAJOR`
   - `feat:` => `MINOR`
   - `fix:`, `perf:`, and `revert:` => `PATCH`
+- `chore:`, `docs:`, and `ci:` squash titles do not publish. A published-package
+  change such as `engines.node` MUST squash as `fix:` or `feat:`.
 
 ## Local Validation
 

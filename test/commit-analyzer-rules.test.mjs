@@ -59,3 +59,8 @@ test('commit-analyzer maps chore commits to no release', async () => {
   const result = await analyzeCommitMessage('chore: sync deps');
   assert.equal(result, null);
 });
+
+test('commit-analyzer maps docs and ci commits to no release', async () => {
+  assert.equal(await analyzeCommitMessage('docs: expand contributor guidance'), null);
+  assert.equal(await analyzeCommitMessage('ci: enforce jscpd in PR baseline'), null);
+});

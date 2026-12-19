@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import semver from 'semver';
 
 const execFileAsync = promisify(execFile);
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -58,6 +59,17 @@ afterEach(() => {
   while (tempRepos.length > 0) {
     fs.rmSync(tempRepos.pop(), { recursive: true, force: true });
   }
+});
+
+describe('published engines.node', () => {
+  it('includes Node 22, 24, and 26 and excludes Node 25', () => {
+    assert.equal(semver.satisfies('22.12.0', DEFAULT_ENGINES_NODE), true);
+    assert.equal(semver.satisfies('24.18.0', DEFAULT_ENGINES_NODE), true);
+    assert.equal(semver.satisfies('26.15.1', DEFAULT_ENGINES_NODE), true);
+    assert.equal(semver.satisfies('22.11.0', DEFAULT_ENGINES_NODE), false);
+    assert.equal(semver.satisfies('25.0.0', DEFAULT_ENGINES_NODE), false);
+    assert.equal(semver.satisfies('27.0.0', DEFAULT_ENGINES_NODE), false);
+  });
 });
 
 describe('validate-env', () => {
