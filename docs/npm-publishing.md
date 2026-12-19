@@ -92,7 +92,9 @@ Release jobs:
   to `main`). **Dry run** still uses the default `GITHUB_TOKEN` (no push).
 
 Version bumps follow conventional commits (see
-[CONTRIBUTING Release Workflow](../.github/CONTRIBUTING.md)).
+[CONTRIBUTING — Release Workflow](../.github/CONTRIBUTING.md#release-workflow)).
+Squash-merge titles using only `chore:`, `docs:`, or `ci:` do **not** publish; package-visible
+changes such as `engines.node` must squash as `fix:` or `feat:` (same section).
 
 ## Protected `main` and release automation
 
