@@ -61,8 +61,8 @@ afterEach(() => {
   }
 });
 
-describe('published engines.node', () => {
-  it('includes Node 22, 24, and 26 and excludes Node 25', () => {
+describe('validate-env', () => {
+  it('published engines.node includes Node 22, 24, and 26 and excludes Node 25', () => {
     assert.equal(semver.satisfies('22.12.0', DEFAULT_ENGINES_NODE), true);
     assert.equal(semver.satisfies('24.18.0', DEFAULT_ENGINES_NODE), true);
     assert.equal(semver.satisfies('26.15.1', DEFAULT_ENGINES_NODE), true);
@@ -70,9 +70,6 @@ describe('published engines.node', () => {
     assert.equal(semver.satisfies('25.0.0', DEFAULT_ENGINES_NODE), false);
     assert.equal(semver.satisfies('27.0.0', DEFAULT_ENGINES_NODE), false);
   });
-});
-
-describe('validate-env', () => {
   it('exits 1 when node does not satisfy engines.node', async () => {
     const incompatibleEngines =
       currentNodeMajor === '22' ? '24.18.0' : '22.0.0';
