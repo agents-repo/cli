@@ -86,14 +86,22 @@ jobs:
       - name: Secret scan
         run: npm run check:secrets
 
-  compat-node22:
-    name: compat-node22
+  compat:
+    name: compat-node${{ matrix.node }}
     needs: changes
-    if: needs.changes.outputs.node22 == 'true'
+    # Job-level if cannot use matrix.*; node22 and node26 path groups currently match.
+    if: needs.changes.outputs.node22 == 'true' || needs.changes.outputs.node26 == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22', '26']
     steps:
+      - name: Show compatibility target
+        run: echo "Running compat checks on Node ${{ matrix.node }}"
+
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -104,50 +112,10 @@ jobs:
           path: .ci-webapp
           ref: main
 
-      - name: Setup Node 22 and pinned npm
+      - name: Setup Node ${{ matrix.node }} and pinned npm
         uses: ./.github/actions/setup-node-pinned-npm
         with:
-          node-version: '22'
-
-      - name: Validate runtime
-        run: npm run env:check
-
-      - name: Run lints
-        env:
-          AGENTS_REPO_WEBAPP_ROOT: ${{ github.workspace }}/.ci-webapp
-        run: npm run lint:all
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Run tests
-        run: npm run test
-
-      - name: Secret scan
-        run: npm run check:secrets
-
-  compat-node26:
-    name: compat-node26
-    needs: changes
-    if: needs.changes.outputs.node26 == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Checkout webapp for docs sync
-        uses: actions/checkout@v6
-        with:
-          repository: agents-repo/webapp
-          path: .ci-webapp
-          ref: main
-
-      - name: Setup Node 26 and pinned npm
-        uses: ./.github/actions/setup-node-pinned-npm
-        with:
-          node-version: '26'
+          node-version: ${{ matrix.node }}
 
       - name: Validate runtime
         run: npm run env:check

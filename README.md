@@ -66,6 +66,8 @@ Commands (`init`, `add-target`, `install`, `update`, `remove`, `search`, `sugges
 
 ```bash
 nvm use
+# Node 26 no longer bundles Corepack. Install it first when `corepack` is missing:
+# npm install -g corepack@0.37.0
 corepack enable npm
 corepack prepare npm@12.0.1 --activate
 npm ci

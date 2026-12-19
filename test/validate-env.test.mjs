@@ -148,11 +148,11 @@ describe('validate-env', () => {
     assert.match(stdout, /satisfy repository requirements/);
   });
 
-  it('exits 1 without node_modules when engines.node uses || ranges', async () => {
+  async function assertRejectsWithoutInstalledDeps(enginesNode, message) {
     const repo = makeTempRepo({
       nvmrc: currentNode,
       packageManager: 'npm@12.0.1',
-      enginesNode: DEFAULT_ENGINES_NODE,
+      enginesNode,
     });
     tempRepos.push(repo);
 
@@ -163,36 +163,23 @@ describe('validate-env', () => {
           withoutInstalledDeps: true,
         }),
       (error) => {
-        assert.match(
-          String(error.stderr),
-          /Cannot validate engines\.node without installed dependencies/,
-        );
+        assert.match(String(error.stderr), message);
         return true;
       },
+    );
+  }
+
+  it('exits 1 without node_modules when engines.node uses || ranges', async () => {
+    await assertRejectsWithoutInstalledDeps(
+      DEFAULT_ENGINES_NODE,
+      /Cannot validate engines\.node without installed dependencies/,
     );
   });
 
   it('exits 1 without node_modules when engines.node uses unsupported range tokens', async () => {
-    const repo = makeTempRepo({
-      nvmrc: currentNode,
-      packageManager: 'npm@12.0.1',
-      enginesNode: '22.12.0 - 24.0.0',
-    });
-    tempRepos.push(repo);
-
-    await assert.rejects(
-      () =>
-        runValidateEnv(repo, {
-          npm_config_user_agent: 'npm/12.0.1',
-          withoutInstalledDeps: true,
-        }),
-      (error) => {
-        assert.match(
-          String(error.stderr),
-          /Cannot validate engines\.node range format without installed dependencies/,
-        );
-        return true;
-      },
+    await assertRejectsWithoutInstalledDeps(
+      '22.12.0 - 24.0.0',
+      /Cannot validate engines\.node range format without installed dependencies/,
     );
   });
 

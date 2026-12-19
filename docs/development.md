@@ -28,6 +28,8 @@ match with `packageManager`, and warns when your Node patch differs from `.nvmrc
 major. You may develop on Node **22.x**, **24.x**, or **26.x** when they satisfy `engines.node`.
 
 ```bash
+# Node 26 no longer bundles Corepack. Install it first when `corepack` is missing:
+# npm install -g corepack@0.37.0
 corepack enable npm
 corepack prepare npm@12.0.1 --activate
 npm ci
