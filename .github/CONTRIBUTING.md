@@ -152,7 +152,7 @@ change. Follow the organization
 [PR baseline extras (path filters)](https://github.com/agents-repo/.github/blob/main/CONTRIBUTING.md#pr-baseline-extras-path-filters)
 and [docs/ci.md](https://github.com/agents-repo/.github/blob/main/docs/ci.md).
 After merge, a human should require the `baseline` check only
-(not `baseline (22)`, `compat-node22`, or `compat-node24`).
+(not `compat-node22` or `compat-node24`).
 
 This repository uses a Husky pre-commit hook that runs `npm run lint:all`,
 `npm run test:sync`, and `npm run sync:ide-instructions -- --check`.
