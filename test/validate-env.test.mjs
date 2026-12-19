@@ -169,10 +169,30 @@ describe('validate-env', () => {
     );
   }
 
-  it('exits 1 without node_modules when engines.node uses || ranges', async () => {
+  it('passes without node_modules when engines.node uses || ranges', async () => {
+    const repo = makeTempRepo({
+      nvmrc: currentNode,
+      packageManager: 'npm@12.0.1',
+      enginesNode: DEFAULT_ENGINES_NODE,
+    });
+    tempRepos.push(repo);
+
+    const { stdout } = await runValidateEnv(repo, {
+      npm_config_user_agent: 'npm/12.0.1',
+      withoutInstalledDeps: true,
+    });
+
+    assert.match(stdout, /satisfy repository requirements/);
+  });
+
+  it('exits 1 without node_modules when || engines.node excludes current node', async () => {
+    const incompatibleOrEngines =
+      currentNodeMajor === '22'
+        ? '>=24.0.0 <25.0.0 || >=26.0.0 <27.0.0'
+        : '>=22.12.0 <23.0.0 || >=23.0.0 <24.0.0';
     await assertRejectsWithoutInstalledDeps(
-      DEFAULT_ENGINES_NODE,
-      /Cannot validate engines\.node without installed dependencies/,
+      incompatibleOrEngines,
+      /Node version mismatch/,
     );
   });
 
