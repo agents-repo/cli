@@ -36,9 +36,9 @@ Co-located `src/**/*.test.ts` files are also supported by `vitest.config.ts`.
 
 ## PR baseline
 
-CI always runs `npm run test` on Node 24 (`.nvmrc`), which triggers `pretest`
+CI always runs `npm run test` on Node 26 (`.nvmrc`), which triggers `pretest`
 (`npm run build`) then `test:sync` and `vitest run`. Bin subprocess tests
 require the compiled `dist/` output. Chrome/`slides:check` and `agents:verify`
 are path-filtered extras (`npm run build` runs before `agents:verify`). npm
 lockfiles do **not** trigger `agents:verify`. Optional `compat-node22` and
-`compat-node26` are not required checks.
+`compat-node24` are not required checks.
