@@ -99,7 +99,7 @@ See `docs/testing.md` for test conventions.
 If a command cannot be run, explicitly say why in the handoff.
 
 Local handoff keeps this full set. PR baseline CI path-filters Chrome/`slides:check`
-only (no `agents:verify` in this repo). Optional `compat-node22` and `compat-node26` are not required
+only (no `agents:verify` in this repo). Optional `compat-node22` and `compat-node24` are not required
 check. See the organization
 [PR baseline extras (path filters)](https://github.com/agents-repo/.github/blob/main/CONTRIBUTING.md#pr-baseline-extras-path-filters)
 and [docs/ci.md](https://github.com/agents-repo/.github/blob/main/docs/ci.md).

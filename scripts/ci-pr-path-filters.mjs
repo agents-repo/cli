@@ -34,7 +34,7 @@ export const PATH_GROUPS = {
     ],
     exclude: [],
   },
-  node26: {
+  node24: {
     include: [
       '.nvmrc',
       '.node-version',

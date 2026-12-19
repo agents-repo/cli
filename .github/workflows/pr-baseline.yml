@@ -15,7 +15,7 @@ jobs:
     outputs:
       slides: ${{ steps.match.outputs.slides }}
       node22: ${{ steps.match.outputs.node22 }}
-      node26: ${{ steps.match.outputs.node26 }}
+      node24: ${{ steps.match.outputs.node24 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -89,15 +89,15 @@ jobs:
   compat:
     name: compat-node${{ matrix.node }}
     needs: changes
-    # Job-level if cannot use matrix.*; node22 and node26 path groups currently match.
-    if: needs.changes.outputs.node22 == 'true' || needs.changes.outputs.node26 == 'true'
+    # Job-level if cannot use matrix.*; node22 and node24 path groups currently match.
+    if: needs.changes.outputs.node22 == 'true' || needs.changes.outputs.node24 == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        node: ['22', '26']
+        node: ['22', '24']
     steps:
       - name: Show compatibility target
         run: echo "Running compat checks on Node ${{ matrix.node }}"

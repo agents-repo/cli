@@ -22,10 +22,11 @@ See [CLI_WORKFLOW.md](CLI_WORKFLOW.md) for `gh` command examples.
 release lines are **22.x**, **24.x**, and **26.x** (minimum patch **22.12.0**,
 driven by `commander@^15`). Node 25 is intentionally excluded.
 
-**Developing this repository:** `.nvmrc` recommends a pinned Node **24.x** patch for
-contributors; `npm run env:check` requires a Node version that satisfies `engines.node`, npm major
-match with `packageManager`, and warns when your Node patch differs from `.nvmrc` on the same
-major. You may develop on Node **22.x**, **24.x**, or **26.x** when they satisfy `engines.node`.
+**Developing this repository:** `.nvmrc` recommends a pinned Node **26.x** patch
+for contributors; `npm run env:check` requires a Node version that satisfies
+`engines.node`, npm major match with `packageManager`, and warns when your Node
+patch differs from `.nvmrc` on the same major. You may develop on Node **22.x**,
+**24.x**, or **26.x** when they satisfy `engines.node`.
 
 ```bash
 # Node 26 no longer bundles Corepack; install it and use the binary next to Node.
@@ -110,11 +111,11 @@ norm. When bumping `ACTIONLINT_VERSION` in `scripts/lint-workflows.mjs`, replace
 remove the previous version's checksums file. Keep the same pin across
 organization repositories.
 
-PR baseline CI always uses Node 24 from `.nvmrc` for the required `baseline`
+PR baseline CI always uses Node 26 from `.nvmrc` for the required `baseline`
 job. Chrome/`slides:check` and `agents:verify` are path-filtered extras. npm
 lockfiles do **not** trigger `agents:verify`. Optional `compat-node22` and
-`compat-node26` cover `engines.node` when `.nvmrc`, npm lockfiles, or the
-pinned Node setup action change. Release validate also runs Node 22 and Node 26. See
+`compat-node24` cover `engines.node` when `.nvmrc`, npm lockfiles, or the
+pinned Node setup action change. Release validate also runs Node 22 and Node 24. See
 [PR baseline extras (path filters)](https://github.com/agents-repo/.github/blob/main/CONTRIBUTING.md#pr-baseline-extras-path-filters).
 
 For local CLI binary testing after code changes:

@@ -27,12 +27,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: node-24
+          - name: node-26
             node-version: ''
           - name: node-22
             node-version: '22'
-          - name: node-26
-            node-version: '26'
+          - name: node-24
+            node-version: '24'
     steps:
       - name: Checkout
         uses: actions/checkout@v6

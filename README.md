@@ -56,7 +56,7 @@ Commands (`init`, `add-target`, `install`, `update`, `remove`, `search`, `sugges
 - Node.js **22.x, 24.x, and 26.x LTS** (minimum **22.12.0**);
   `engines.node` is `>=22.12.0 <25.0.0 || >=26.0.0 <27.0.0`
   ([docs/development.md](docs/development.md))
-- Recommended for cli development: `.nvmrc` **24.18.0**
+- Recommended for cli development: `.nvmrc` **26.15.1**
 - npm 12.x (`packageManager` pinned to `npm@12.0.1`)
 - TypeScript
 - Vitest for unit tests
