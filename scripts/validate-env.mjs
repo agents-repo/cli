@@ -59,11 +59,7 @@ function satisfiesComparator(versionTriple, comparator) {
 }
 
 /** Comparator-set ranges (for example `>=22.12.0 <25.0.0`) without the semver package. */
-function satisfiesEngineWithoutSemver(version, range) {
-  const versionTriple = parseSemverTriple(version);
-  if (!versionTriple) {
-    return false;
-  }
+function satisfiesComparatorSet(versionTriple, range) {
   const parts = range.trim().split(/\s+/).filter(Boolean);
   const comparators = parts.filter((part) => /^[><=]/.test(part));
   const unsupported = parts.filter((part) => !/^[><=]/.test(part));
@@ -76,12 +72,38 @@ function satisfiesEngineWithoutSemver(version, range) {
   return comparators.every((part) => satisfiesComparator(versionTriple, part));
 }
 
+/**
+ * Comparator-set ranges, including `||` unions used by engines.node, without
+ * the semver package.
+ */
+function satisfiesEngineWithoutSemver(version, range) {
+  const versionTriple = parseSemverTriple(version);
+  if (!versionTriple) {
+    return false;
+  }
+  const alternatives = range.split('||').map((part) => part.trim());
+  if (alternatives.length === 0 || alternatives.some((part) => part.length === 0)) {
+    return null;
+  }
+  let matched = false;
+  for (const alternative of alternatives) {
+    const result = satisfiesComparatorSet(versionTriple, alternative);
+    if (result === null) {
+      return null;
+    }
+    if (result) {
+      matched = true;
+    }
+  }
+  return matched;
+}
+
 function satisfiesEngine(version, range, packageJsonPath) {
   try {
     const semver = createRequire(packageJsonPath)('semver');
     return semver.satisfies(version, range, { includePrerelease: false });
   } catch {
-    if (/[|^~*x]/.test(range)) {
+    if (/[\^~*x]/.test(range)) {
       console.error(
         'Cannot validate engines.node without installed dependencies; run npm ci first.'
       );

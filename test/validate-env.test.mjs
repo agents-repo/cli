@@ -63,7 +63,7 @@ afterEach(() => {
 describe('validate-env', () => {
   it('exits 1 when node does not satisfy engines.node', async () => {
     const incompatibleEngines =
-      currentNodeMajor === '24' ? '22.0.0' : '24.18.0';
+      currentNodeMajor === '22' ? '24.18.0' : '22.0.0';
     const repo = makeTempRepo({
       nvmrc: currentNode,
       packageManager: 'npm@12.0.1',
@@ -114,7 +114,7 @@ describe('validate-env', () => {
 
   it('passes when engines allow current node but nvmrc recommends another major', async () => {
     const recommendedNvmrc =
-      currentNodeMajor === '24' ? '24.18.0' : '22.12.0';
+      currentNodeMajor === '24' ? '22.12.0' : '24.18.0';
     const repo = makeTempRepo({
       nvmrc: recommendedNvmrc,
       packageManager: 'npm@12.0.1',
@@ -136,6 +136,43 @@ describe('validate-env', () => {
     const repo = makeTempRepo({
       nvmrc: currentNode,
       packageManager: 'npm@12.0.1',
+      enginesNode: '>=22.12.0 <27.0.0',
+    });
+    tempRepos.push(repo);
+
+    const { stdout } = await runValidateEnv(repo, {
+      npm_config_user_agent: 'npm/12.0.1',
+      withoutInstalledDeps: true,
+    });
+
+    assert.match(stdout, /satisfy repository requirements/);
+  });
+
+  async function assertRejectsWithoutInstalledDeps(enginesNode, message) {
+    const repo = makeTempRepo({
+      nvmrc: currentNode,
+      packageManager: 'npm@12.0.1',
+      enginesNode,
+    });
+    tempRepos.push(repo);
+
+    await assert.rejects(
+      () =>
+        runValidateEnv(repo, {
+          npm_config_user_agent: 'npm/12.0.1',
+          withoutInstalledDeps: true,
+        }),
+      (error) => {
+        assert.match(String(error.stderr), message);
+        return true;
+      },
+    );
+  }
+
+  it('passes without node_modules when engines.node uses || ranges', async () => {
+    const repo = makeTempRepo({
+      nvmrc: currentNode,
+      packageManager: 'npm@12.0.1',
       enginesNode: DEFAULT_ENGINES_NODE,
     });
     tempRepos.push(repo);
@@ -148,27 +185,21 @@ describe('validate-env', () => {
     assert.match(stdout, /satisfy repository requirements/);
   });
 
-  it('exits 1 without node_modules when engines.node uses unsupported range tokens', async () => {
-    const repo = makeTempRepo({
-      nvmrc: currentNode,
-      packageManager: 'npm@12.0.1',
-      enginesNode: '22.12.0 - 24.0.0',
-    });
-    tempRepos.push(repo);
+  it('exits 1 without node_modules when || engines.node excludes current node', async () => {
+    const incompatibleOrEngines =
+      currentNodeMajor === '22'
+        ? '>=24.0.0 <25.0.0 || >=26.0.0 <27.0.0'
+        : '>=22.12.0 <23.0.0 || >=23.0.0 <24.0.0';
+    await assertRejectsWithoutInstalledDeps(
+      incompatibleOrEngines,
+      /Node version mismatch/,
+    );
+  });
 
-    await assert.rejects(
-      () =>
-        runValidateEnv(repo, {
-          npm_config_user_agent: 'npm/12.0.1',
-          withoutInstalledDeps: true,
-        }),
-      (error) => {
-        assert.match(
-          String(error.stderr),
-          /Cannot validate engines\.node range format without installed dependencies/,
-        );
-        return true;
-      },
+  it('exits 1 without node_modules when engines.node uses unsupported range tokens', async () => {
+    await assertRejectsWithoutInstalledDeps(
+      '22.12.0 - 24.0.0',
+      /Cannot validate engines\.node range format without installed dependencies/,
     );
   });
 

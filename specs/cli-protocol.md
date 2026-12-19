@@ -23,7 +23,8 @@ Implementation is provided by the registry, config, and install modules.
 ## Runtime requirements
 
 The published npm package declares supported Node.js versions in `package.json` `engines.node`
-(currently Node.js **22.x** and **24.x** LTS with minimum patch **22.12.0**). End users running
+(currently Node.js **22.x**, **24.x**, and **26.x** LTS with minimum patch
+**22.12.0**). End users running
 `npx agents-repo` or adding the CLI as a dependency SHOULD use a Node version that satisfies that
 range. Contributor toolchain pins (`.nvmrc`, `packageManager`) are documented in
 [`docs/development.md`](../docs/development.md) and are not part of this install protocol.

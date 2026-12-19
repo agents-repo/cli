@@ -34,6 +34,17 @@ export const PATH_GROUPS = {
     ],
     exclude: [],
   },
+  node26: {
+    include: [
+      '.nvmrc',
+      '.node-version',
+      ...NPM_LOCKFILES,
+      '.github/actions/setup-node-pinned-npm/**',
+      PR_BASELINE_WORKFLOW,
+      PATH_FILTER_MATCHER,
+    ],
+    exclude: [],
+  },
 };
 
 function normalizePath(value) {
