@@ -4,7 +4,7 @@ description: Setup Node from .nvmrc or an optional matrix version, activate pinn
 
 inputs:
   node-version:
-    description: Optional Node version (for example 22 or 24). When empty, uses .nvmrc.
+    description: Optional Node version (for example 22, 24, or 26). When empty, uses .nvmrc.
     required: false
     default: ''
 
